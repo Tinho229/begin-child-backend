@@ -19,3 +19,40 @@ model User {
 
   @@map("users")
 }
+
+model CultureCategory {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  position    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  articles    CultureArticle[]
+
+  @@map("culture_categories")
+}
+
+model CultureArticle {
+  id            String   @id @default(uuid())
+  title         String
+  slug          String   @unique
+  description   String
+  content       String
+  imageUrl      String?
+  wikipediaUrl  String?
+  isPublished   Boolean  @default(false)
+  categoryId    String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  category      CultureCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+
+  @@index([categoryId])
+  @@map("culture_articles")
+}
+
