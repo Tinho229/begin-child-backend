@@ -4,11 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-  "dev": "tsx watch src/server.ts",
-  "build": "tsc",
-  "start": "node dist/server.js",
-  "test": "echo \"No tests configured yet\""
-},
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "seed:ce1": "tsx prisma/seed_ce1.ts",
+    "seed:ce2": "tsx prisma/seed_ce2.ts",
+    "seed:cm1": "tsx prisma/seed_cm1.ts",
+    "seed:cm2": "tsx prisma/seed_cm2.ts",
+    "test": "echo \"No tests configured yet\""
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -19,8 +23,10 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "firebase-admin": "^14.7.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
