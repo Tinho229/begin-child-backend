@@ -5,6 +5,8 @@ import cors from "cors";
 import authRoutes from "./routes/auth.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import cultureRoutes from "./routes/culture.routes.js";
+import challengeRoutes from "./routes/challenge.routes.js";
+import learningRoutes from "./routes/learning.routes.js";
 
 
 const app = express();
@@ -25,6 +27,8 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/culture", cultureRoutes);
+app.use("/api/challenges", challengeRoutes);
+app.use("/api/learning", learningRoutes);
 
 app.use((_req, res) => {
   return res.status(404).json({
