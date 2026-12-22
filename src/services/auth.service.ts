@@ -12,6 +12,11 @@ import {
 
 import { generateToken } from "../utils/jwt.util.js";
 import { AppError } from "../utils/app-error.js";
+import {
+  AVATAR_IDS,
+  DEFAULT_AVATAR_ID,
+  type AvatarId
+} from "../constants/challenge.constants.js";
 
 const CLASS_LEVELS = [
   "CI",
@@ -22,14 +27,33 @@ const CLASS_LEVELS = [
   "CM2"
 ] as const;
 
+const serializeUser = (user: {
+  id: string;
+  fullName: string;
+  phoneNumber: string;
+  classLevel: string;
+  avatarId: string;
+}) => ({
+  id: user.id,
+  fullName: user.fullName,
+  phoneNumber: user.phoneNumber,
+  classLevel: user.classLevel,
+  avatarId: user.avatarId
+});
+
 export const registerUser = async (data: {
   fullName: string;
   phoneNumber: string;
   classLevel: string;
+  avatarId?: string;
   password: string;
 }) => {
   const fullName = data.fullName.trim().replace(/\s+/g, " ");
   const phoneNumber = data.phoneNumber.trim().replace(/\s+/g, "");
+  const avatarId: AvatarId =
+    data.avatarId && (AVATAR_IDS as readonly string[]).includes(data.avatarId)
+      ? (data.avatarId as AvatarId)
+      : DEFAULT_AVATAR_ID;
 
   if (!CLASS_LEVELS.includes(data.classLevel as typeof CLASS_LEVELS[number])) {
     throw new AppError(400, "La classe sélectionnée est invalide.");
@@ -51,16 +75,12 @@ export const registerUser = async (data: {
       fullName,
       phoneNumber,
       classLevel: data.classLevel,
+      avatarId,
       passwordHash
     });
 
     return {
-      user: {
-        id: user.id,
-        fullName: user.fullName,
-        phoneNumber: user.phoneNumber,
-        classLevel: user.classLevel
-      },
+      user: serializeUser(user),
       token: generateToken(user.id)
     };
   } catch (error) {
@@ -100,12 +120,7 @@ export const loginUser = async (data: {
   }
 
   return {
-    user: {
-      id: user.id,
-      fullName: user.fullName,
-      phoneNumber: user.phoneNumber,
-      classLevel: user.classLevel
-    },
+    user: serializeUser(user),
     token: generateToken(user.id)
   };
 };
@@ -117,10 +132,5 @@ export const getAuthenticatedUser = async (userId: string) => {
     throw new AppError(404, "Utilisateur introuvable.");
   }
 
-  return {
-    id: user.id,
-    fullName: user.fullName,
-    phoneNumber: user.phoneNumber,
-    classLevel: user.classLevel
-  };
+  return serializeUser(user);
 };

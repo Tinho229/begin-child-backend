@@ -45,3 +45,26 @@ export const authenticate = (
     });
   }
 };
+
+export const optionalAuthenticate = (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+) => {
+  const authorization = req.headers.authorization;
+
+  if (!authorization || !authorization.startsWith("Bearer ")) {
+    return next();
+  }
+
+  try {
+    const decoded = verifyToken(authorization.substring(7));
+    if (decoded.sub) {
+      req.authUser = { userId: decoded.sub };
+    }
+  } catch {
+    // Un jeton absent ou expiré laisse le parcours lisible sans progression personnelle.
+  }
+
+  return next();
+};
