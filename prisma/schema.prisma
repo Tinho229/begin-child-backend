@@ -13,11 +13,66 @@ model User {
   fullName     String
   phoneNumber  String   @unique
   classLevel   String
+  avatarId     String   @default("avatar_01")
+  fcmToken     String?
   passwordHash String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  hostedChallenges        ChallengeRoom[]        @relation("HostedChallenges")
+  challengeParticipations ChallengeParticipant[]
+  lessonProgress          UserLessonProgress[]
+
   @@map("users")
+}
+
+enum ChallengeMode {
+  SOLO
+  GROUP
+}
+
+enum ChallengeStatus {
+  WAITING
+  FULL
+  IN_PROGRESS
+  FINISHED
+  CANCELLED
+}
+
+model ChallengeRoom {
+  id            String                 @id @default(uuid())
+  mode          ChallengeMode
+  subject       String
+  questionCount Int
+  classLevel    String
+  status        ChallengeStatus        @default(WAITING)
+  maxPlayers    Int
+  hostId        String
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  host          User                   @relation("HostedChallenges", fields: [hostId], references: [id], onDelete: Cascade)
+  participants  ChallengeParticipant[]
+
+  @@index([classLevel, status, mode])
+  @@index([hostId])
+  @@map("challenge_rooms")
+}
+
+model ChallengeParticipant {
+  id       String        @id @default(uuid())
+  roomId   String
+  userId   String
+  team     Int           @default(1)
+  isReady  Boolean       @default(true)
+  joinedAt DateTime      @default(now())
+
+  room     ChallengeRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+  @@map("challenge_participants")
 }
 
 model CultureCategory {
@@ -54,5 +109,140 @@ model CultureArticle {
 
   @@index([categoryId])
   @@map("culture_articles")
+}
+
+// ============================================================
+// PARCOURS D'APPRENTISSAGE (par classe : CP, CE1, CE2, CM1, CM2)
+// ============================================================
+
+enum LessonProgressStatus {
+  LOCKED
+  CURRENT
+  COMPLETED
+}
+
+model Subject {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  description String
+  accentColor String
+  softBgColor String
+  imageAsset  String?
+  position    Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  chapters    Chapter[]
+
+  @@map("subjects")
+}
+
+model Chapter {
+  id          String   @id @default(uuid())
+  subjectId   String
+  classLevel  String
+  number      Int
+  title       String
+  description String?
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+
+  @@unique([subjectId, classLevel, number])
+  @@index([subjectId, classLevel])
+  @@map("chapters")
+}
+
+model Lesson {
+  id          String   @id @default(uuid())
+  chapterId   String
+  classLevel  String
+  number      Int
+  slug        String   @unique
+  title       String
+  objective   String
+  rule        String
+  examples    Json
+  tip         String
+  quickCheck  Json?
+  songTitle   String?
+  songLyrics  String?
+  songAudioUrl String?
+  points      Int      @default(20)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  chapter     Chapter              @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  activities  PracticeActivity[]
+  exercises   Exercise[]
+  progress    UserLessonProgress[]
+
+  @@unique([chapterId, number])
+  @@index([classLevel])
+  @@map("lessons")
+}
+
+model PracticeActivity {
+  id            String   @id @default(uuid())
+  lessonId      String
+  position      Int
+  title         String
+  prompt        String
+  sentence      String?
+  hint          String?
+  options       Json
+  correctOption String
+  explanation   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, position])
+  @@map("practice_activities")
+}
+
+model Exercise {
+  id               String   @id @default(uuid())
+  lessonId         String
+  position         Int
+  question         String
+  options          Json
+  correctOption    String
+  sentenceComplete String?
+  explanationSteps Json
+  tip              String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  lesson           Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, position])
+  @@map("exercises")
+}
+
+model UserLessonProgress {
+  id           String               @id @default(uuid())
+  userId       String
+  lessonId     String
+  status       LessonProgressStatus @default(LOCKED)
+  score        Int                  @default(0)
+  pointsEarned Int                  @default(0)
+  completedAt  DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson       Lesson               @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@map("user_lesson_progress")
 }
 
