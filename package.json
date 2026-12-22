@@ -11,6 +11,7 @@
     "seed:ce2": "tsx prisma/seed_ce2.ts",
     "seed:cm1": "tsx prisma/seed_cm1.ts",
     "seed:cm2": "tsx prisma/seed_cm2.ts",
+    "seed:subjects": "tsx prisma/seed_subjects.ts",
     "test": "echo \"No tests configured yet\""
   },
   "keywords": [],

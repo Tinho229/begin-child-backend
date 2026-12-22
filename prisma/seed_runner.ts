@@ -1,6 +1,58 @@
 import { prisma } from "../src/config/prisma.js";
 import type { SeedSubject } from "./seed_curriculum_types.js";
 
+const ADDITIONAL_SUBJECTS = [
+  {
+    slug: "lecture",
+    name: "Lecture",
+    description: "Lis et comprends des textes variés.",
+    accentColor: "#0369A1",
+    softBgColor: "#E0F2FE",
+    imageAsset: "assets/images/subjects/reading.png",
+    position: 5,
+  },
+  {
+    slug: "mathematiques",
+    name: "Mathématiques",
+    description: "Calcule, mesure et résous des problèmes.",
+    accentColor: "#1D4ED8",
+    softBgColor: "#EEF2FF",
+    imageAsset: "assets/images/subjects/mathematics.png",
+    position: 6,
+  },
+];
+
+/**
+ * Ajoute les matières complémentaires (Lecture, Mathématiques) sans curriculum.
+ * Idempotent : peut être rejoué sans créer de doublons.
+ */
+export async function seedAdditionalSubjects() {
+  for (const subject of ADDITIONAL_SUBJECTS) {
+    const metadata = {
+      name: subject.name,
+      description: subject.description,
+      accentColor: subject.accentColor,
+      softBgColor: subject.softBgColor,
+      imageAsset: subject.imageAsset,
+      position: subject.position,
+      isActive: true,
+    };
+
+    await prisma.subject.upsert({
+      where: { slug: subject.slug },
+      update: metadata,
+      create: {
+        slug: subject.slug,
+        ...metadata,
+      },
+    });
+  }
+
+  console.log(
+    `Done! Seeded ${ADDITIONAL_SUBJECTS.length} additional subjects (lecture, mathématiques).`,
+  );
+}
+
 /**
  * Insère (ou met à jour) un curriculum de français pour une classe donnée.
  * Idempotent : peut être rejoué sans créer de doublons.
@@ -168,6 +220,8 @@ export async function seedCurriculum(
       }
     }
   }
+
+  await seedAdditionalSubjects();
 
   console.log(
     `Done! Seeded ${curriculum.length} subjects, ` +
